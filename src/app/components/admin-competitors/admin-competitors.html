@@ -1,0 +1,88 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-outline-secondary btn-sm rounded-circle p-2" (click)="voltar()" title="Voltar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div>
+        <h2 class="fw-bold mb-1 fs-4 fs-md-3">Gerenciar Duplas</h2>
+        <p class="text-muted mb-0 small">Cadastre as duplas participantes</p>
+      </div>
+    </div>
+    <button class="btn btn-danger fw-bold" (click)="openNewForm()">+ Nova Dupla</button>
+  </div>
+
+  <div *ngIf="showForm" class="card border-0 rounded-4 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h5 class="fw-bold mb-3">{{ isEditing ? 'Editar Dupla' : 'Nova Dupla' }}</h5>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold small">Nome da Dupla</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="formTeam.nome" placeholder="Ex: Alpha RX">
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold small">Tipo</label>
+          <select class="form-select form-select-sm" [(ngModel)]="formTeam.tipo">
+            <option *ngFor="let t of tipos" [ngValue]="t">{{ t }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold small">Categoria</label>
+          <select class="form-select form-select-sm" [(ngModel)]="formTeam.categoriaId">
+            <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.nome }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold small">Membro 1</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="formTeam.membro1" placeholder="Nome">
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold small">Membro 2</label>
+          <input type="text" class="form-control form-control-sm" [(ngModel)]="formTeam.membro2" placeholder="Nome">
+        </div>
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-danger me-2 fw-semibold" (click)="save()">
+          {{ isEditing ? 'Salvar Alterações' : 'Cadastrar Dupla' }}
+        </button>
+        <button class="btn btn-outline-secondary fw-semibold" (click)="cancel()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 rounded-4 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+      <h5 class="fw-bold mb-0">Duplas Cadastradas</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4">Nome</th>
+              <th>Tipo</th>
+              <th>Categoria</th>
+              <th>Membros</th>
+              <th class="pe-4 text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of teams">
+              <td class="ps-4 fw-semibold">{{ t.nome }}</td>
+              <td><span class="badge bg-secondary rounded-pill">{{ t.tipo }}</span></td>
+              <td><span class="badge bg-danger rounded-pill">{{ getCategoryName(t.categoriaId) }}</span></td>
+              <td class="small">{{ t.membro1 }} & {{ t.membro2 }}</td>
+              <td class="pe-4 text-end">
+                <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditForm(t)">Editar</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteTeam(t.id)">Excluir</button>
+              </td>
+            </tr>
+            <tr *ngIf="teams.length === 0">
+              <td colspan="5" class="text-center text-muted py-4">Nenhuma dupla cadastrada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

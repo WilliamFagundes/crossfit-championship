@@ -1,0 +1,114 @@
+<div class="leaderboard-container">
+  <div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-light btn-sm rounded-circle p-2 flex-shrink-0" (click)="voltar()" title="Voltar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <h2 class="fw-bold text-white mb-1 fs-4 fs-md-3">Leaderboard</h2>
+          <p class="text-white-50 mb-0 small">Classificação geral do campeonato</p>
+        </div>
+      </div>
+      <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 w-100 w-md-auto">
+        <select class="form-select form-select-sm bg-dark text-white border-secondary" [(ngModel)]="selectedTipo" (ngModelChange)="loadLeaderboard()">
+          <option [ngValue]="''">Todas duplas</option>
+          <option *ngFor="let t of tipos" [ngValue]="t">{{ t === 'mista' ? 'Mista' : t === 'masculina' ? 'Masculina' : 'Feminina' }}</option>
+        </select>
+        <select class="form-select form-select-sm bg-dark text-white border-secondary" [(ngModel)]="selectedCategoriaId" (ngModelChange)="loadLeaderboard()">
+          <option [ngValue]="0">Todas categorias</option>
+          <option *ngFor="let cat of categorias" [ngValue]="cat.id">{{ cat.nome }}</option>
+        </select>
+        <button class="btn btn-outline-light btn-sm flex-shrink-0" (click)="logout()">Sair</button>
+      </div>
+    </div>
+
+    <div *ngIf="leaderboard.length === 0" class="text-center text-white-50 py-5">
+      <p class="fs-5">Nenhum resultado disponível ainda.</p>
+    </div>
+
+    <!-- Mobile card layout (visible on small screens) -->
+    <div class="d-md-none" *ngIf="leaderboard.length > 0">
+      <div *ngFor="let entry of leaderboard; let i = index"
+           class="card border-0 rounded-4 mb-3 shadow-sm overflow-hidden">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rank-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white"
+                 [class.bg-warning]="i === 0"
+                 [class.bg-secondary]="i === 1"
+                 [class.bg-bronze]="i === 2"
+                 [class.bg-dark]="i > 2">
+              {{ entry.posicao }}
+            </div>
+            <div class="flex-grow-1 min-width-0">
+              <div class="fw-bold text-truncate">{{ entry.nome }}</div>
+              <small class="text-muted">{{ entry.membro1 }} & {{ entry.membro2 }}</small>
+            </div>
+            <div class="text-end flex-shrink-0">
+              <div class="fs-4 fw-bold text-danger">{{ entry.totalPontos }}</div>
+              <small class="text-muted">pts</small>
+            </div>
+          </div>
+          <div class="mt-2 pt-2 border-top">
+            <div class="row g-1 text-center small">
+              <div class="col-3 text-muted fw-semibold" *ngFor="let s of entry.scores; let wi = index" [title]="workouts[wi]?.nome">
+                <div>{{ workouts[wi]?.nome?.substring(0, 6) || 'WOD' }}</div>
+                <div class="fw-bold text-light-emphasis">{{ s.pontos }}<span class="text-muted fs-xs">p</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop table (visible on medium+ screens) -->
+    <div class="card border-0 rounded-4 shadow-lg overflow-hidden d-none d-md-block" *ngIf="leaderboard.length > 0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle leaderboard-table">
+          <thead class="table-dark">
+            <tr>
+              <th class="ps-4" style="width:60px">#</th>
+              <th style="min-width:140px">Dupla</th>
+              <th style="min-width:160px">Membros</th>
+              <th *ngFor="let w of workouts" class="text-center" style="min-width:90px" title="{{ w.nome }}">
+                <small>{{ w.nome.length > 12 ? (w.nome | slice:0:12) + '...' : w.nome }}</small>
+              </th>
+              <th class="text-center pe-4" style="width:80px">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entry of leaderboard; let i = index"
+                [class.table-warning]="i === 0"
+                [class.table-secondary]="i === 1"
+                [class.table-bronze]="i === 2">
+              <td class="ps-4">
+                <span class="rank-badge d-inline-flex align-items-center justify-content-center fw-bold text-white rounded-circle"
+                      [class.bg-warning]="i === 0"
+                      [class.bg-secondary]="i === 1"
+                      [class.bg-bronze]="i === 2"
+                      [class.bg-dark]="i > 2">
+                  {{ entry.posicao }}
+                </span>
+              </td>
+              <td>
+                <div class="fw-semibold">{{ entry.nome }}</div>
+                <small class="text-muted">{{ entry.tipo }} · {{ getCatName(entry.categoriaId) }}</small>
+              </td>
+              <td class="small">{{ entry.membro1 }} & {{ entry.membro2 }}</td>
+              <td *ngFor="let s of entry.scores" class="text-center fw-semibold">{{ s.pontos }}</td>
+              <td class="text-center pe-4">
+                <span class="fs-5 fw-bold text-danger">{{ entry.totalPontos }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <small class="text-white-50">
+        Pontuação baseada em ranking por prova (menor pontuação total = melhor colocação)
+      </small>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+.leaderboard-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+.table-bronze {
+  --bs-table-bg: #f0dcc0;
+}
+
+.bg-bronze {
+  background-color: #cd7f32;
+}
+
+.rank-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.rank-badge {
+  width: 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}
+
+.fs-xs {
+  font-size: 0.65rem;
+}
+
+.text-light-emphasis {
+  color: #adb5bd;
+}
+
+.min-width-0 {
+  min-width: 0;
+}
+
+.leaderboard-table > thead > tr > th {
+  border-bottom: none;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.leaderboard-table > tbody > tr > td {
+  vertical-align: middle;
+  border-color: rgba(0,0,0,0.05);
+}

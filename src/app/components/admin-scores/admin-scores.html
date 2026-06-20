@@ -1,0 +1,111 @@
+<div class="container-fluid py-4">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button class="btn btn-outline-secondary btn-sm rounded-circle p-2 flex-shrink-0" (click)="voltar()" title="Voltar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div>
+      <h2 class="fw-bold mb-1 fs-4 fs-md-3">Lançar Resultados</h2>
+      <p class="text-muted mb-0 small">Registre as pontuações das duplas em cada prova</p>
+    </div>
+  </div>
+
+  <div class="card border-0 rounded-4 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold small">Selecione a Prova (WOD)</label>
+          <select class="form-select form-select-sm" [(ngModel)]="selectedWorkout" (ngModelChange)="selectWorkout(selectedWorkout?.id || 0)">
+            <option [ngValue]="null">-- Selecione um WOD --</option>
+            <option *ngFor="let w of workouts" [ngValue]="w">{{ w.nome }} ({{ w.tipo }})</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold small">Tipo de Dupla</label>
+          <select class="form-select form-select-sm" [(ngModel)]="selectedTipo" (ngModelChange)="filterChange()">
+            <option [ngValue]="''">Todos</option>
+            <option *ngFor="let t of tipos" [ngValue]="t">{{ t }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label fw-semibold small">Categoria</label>
+          <select class="form-select form-select-sm" [(ngModel)]="selectedCategoriaId" (ngModelChange)="filterChange()">
+            <option [ngValue]="0">Todas</option>
+            <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.nome }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="saved" class="alert alert-success border-0 rounded-4 shadow-sm fw-semibold">
+    Pontuações salvas com sucesso!
+  </div>
+
+  <div *ngIf="selectedWorkout && entries.length > 0" class="card border-0 rounded-4 shadow-sm">
+    <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+      <div>
+        <h5 class="fw-bold mb-0 fs-6 fs-md-5">{{ selectedWorkout.nome }}</h5>
+        <small class="text-muted d-none d-md-inline">{{ selectedWorkout.descricao }}</small>
+      </div>
+      <span class="badge bg-danger rounded-pill px-3 py-2">{{ selectedWorkout.tipo }}</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4">Dupla</th>
+              <th class="d-none d-md-table-cell">Tipo</th>
+              <th class="d-none d-md-table-cell">Categoria</th>
+              <th>
+                <ng-container [ngSwitch]="selectedWorkout.scoreType">
+                  <span *ngSwitchCase="'time'">Tempo</span>
+                  <span *ngSwitchCase="'reps'">Repetições</span>
+                  <span *ngSwitchCase="'weight'">Peso (kg)</span>
+                  <span *ngSwitchDefault>Pontuação</span>
+                </ng-container>
+              </th>
+              <th class="d-none d-md-table-cell">Observação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entry of entries">
+              <td class="ps-4 fw-semibold small">
+                <div>{{ entry.nome }}</div>
+                <small class="text-muted d-md-none">{{ entry.membros }}</small>
+              </td>
+              <td class="d-none d-md-table-cell"><span class="badge bg-secondary rounded-pill">{{ entry.tipo }}</span></td>
+              <td class="d-none d-md-table-cell"><span class="badge bg-dark rounded-pill">{{ getCategoryName(entry.categoriaId) }}</span></td>
+              <td>
+                <ng-container [ngSwitch]="selectedWorkout.scoreType">
+                  <div *ngSwitchCase="'time'" class="d-flex gap-1 align-items-center">
+                    <input type="number" class="form-control form-control-sm" style="width:60px" [(ngModel)]="entry.timeMin" (ngModelChange)="onTimeChange(entry)" placeholder="min" min="0">
+                    <span class="fw-bold">:</span>
+                    <input type="number" class="form-control form-control-sm" style="width:60px" [(ngModel)]="entry.timeSec" (ngModelChange)="onTimeChange(entry)" placeholder="seg" min="0" max="59">
+                  </div>
+                  <input *ngSwitchCase="'reps'" type="number" class="form-control form-control-sm" style="max-width:110px" [(ngModel)]="entry.valor" placeholder="Ex: 250" min="0">
+                  <input *ngSwitchCase="'weight'" type="number" class="form-control form-control-sm" style="max-width:110px" [(ngModel)]="entry.valor" placeholder="Ex: 100" min="0">
+                  <input *ngSwitchDefault type="number" class="form-control form-control-sm" style="max-width:110px" [(ngModel)]="entry.valor" placeholder="0" min="0">
+                </ng-container>
+              </td>
+              <td class="d-none d-md-table-cell">
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="entry.observacao" placeholder="Ex: 4:20 min">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer bg-white border-0 p-3 p-md-4">
+      <button class="btn btn-danger fw-semibold w-100 w-md-auto px-4" (click)="saveAll()">Salvar Pontuações</button>
+    </div>
+  </div>
+
+  <div *ngIf="selectedWorkout && entries.length === 0" class="text-center text-muted py-5">
+    <p class="fs-5">Nenhuma dupla encontrada para este filtro.</p>
+  </div>
+
+  <div *ngIf="!selectedWorkout" class="text-center text-muted py-5">
+    <p class="fs-5">Selecione uma prova acima para começar.</p>
+  </div>
+</div>

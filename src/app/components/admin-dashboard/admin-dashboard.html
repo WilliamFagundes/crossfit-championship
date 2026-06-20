@@ -1,0 +1,107 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Dashboard</h2>
+      <p class="text-muted mb-0">Bem-vindo, {{ userNome }}</p>
+    </div>
+    <button class="btn btn-outline-danger" (click)="logout()">Sair</button>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 rounded-4 shadow-sm bg-danger text-white h-100">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <p class="mb-0 opacity-75">Total de Provas (WODs)</p>
+            <h3 class="fw-bold mb-0">{{ totalWorkouts }}</h3>
+          </div>
+        </div>
+        <a routerLink="/admin/workouts" class="card-footer bg-white bg-opacity-10 border-0 text-white text-center text-decoration-none small fw-semibold py-2">
+          Gerenciar Provas
+        </a>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 rounded-4 shadow-sm bg-dark text-white h-100">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <p class="mb-0 opacity-75">Total de Duplas</p>
+            <h3 class="fw-bold mb-0">{{ totalTeams }}</h3>
+          </div>
+        </div>
+        <a routerLink="/admin/competitors" class="card-footer bg-white bg-opacity-10 border-0 text-white text-center text-decoration-none small fw-semibold py-2">
+          Gerenciar Duplas
+        </a>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 rounded-4 shadow-sm bg-success text-white h-100">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <p class="mb-0 opacity-75">Lançar Resultados</p>
+            <h3 class="fw-bold mb-0">{{ totalWorkouts }} provas</h3>
+          </div>
+        </div>
+        <a routerLink="/admin/scores" class="card-footer bg-white bg-opacity-10 border-0 text-white text-center text-decoration-none small fw-semibold py-2">
+          Lançar Pontuações
+        </a>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 rounded-4 shadow-sm bg-warning text-dark h-100">
+        <div class="card-body d-flex align-items-center p-4">
+          <div class="rounded-circle bg-dark bg-opacity-10 p-3 me-3">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/><path d="M7 12h10"/></svg>
+          </div>
+          <div>
+            <p class="mb-0 opacity-75">Total de Categorias</p>
+            <h3 class="fw-bold mb-0">{{ totalCategories }}</h3>
+          </div>
+        </div>
+        <a routerLink="/admin/categories" class="card-footer bg-white bg-opacity-25 border-0 text-dark text-center text-decoration-none small fw-semibold py-2">
+          Gerenciar Categorias
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 rounded-4 shadow-sm">
+    <div class="card-header bg-white border-0 rounded-top-4 pt-4 px-4">
+      <h5 class="fw-bold mb-0">Top 3 - Leaderboard</h5>
+    </div>
+    <div class="card-body p-4">
+      <div *ngIf="top3.length === 0" class="text-center text-muted py-4">
+        Nenhum dado disponível ainda.
+      </div>
+      <div *ngFor="let entry of top3; let i = index" class="d-flex align-items-center p-3 mb-2 bg-light rounded-3">
+        <div class="d-flex align-items-center justify-content-center rounded-circle fw-bold text-white me-3"
+             [style.width.px]="40" [style.height.px]="40"
+             [style.background]="i === 0 ? '#ffc107' : i === 1 ? '#6c757d' : '#cd7f32'">
+          {{ entry.posicao }}
+        </div>
+        <div class="flex-grow-1">
+          <h6 class="fw-bold mb-0">{{ entry.nome }}</h6>
+          <small class="text-muted">{{ entry.membro1 }} & {{ entry.membro2 }}</small>
+        </div>
+        <div class="text-end">
+          <span class="fw-bold fs-5">{{ entry.totalPontos }}</span><br>
+          <small class="text-muted">pontos</small>
+        </div>
+      </div>
+      <div *ngIf="top3.length > 0" class="text-center pb-3">
+        <a routerLink="/admin/leaderboard" class="btn btn-outline-danger btn-sm fw-semibold rounded-pill px-4">
+          Ver Leaderboard Completo
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
